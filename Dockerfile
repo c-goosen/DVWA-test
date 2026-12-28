@@ -27,3 +27,8 @@ RUN cd /var/www/html/vulnerabilities/api \
 # Run Apache unprivileged. Binding port 80 relies on net.ipv4.ip_unprivileged_port_start=0,
 # which Docker (20.10+) sets inside containers by default.
 USER www-data
+
+# Uses the PHP CLI from the base image, so no extra package is needed.
+# Requests a static file: no session is created and the database is not involved.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD ["php", "-r", "exit(@file_get_contents('http://127.0.0.1/robots.txt') === false ? 1 : 0);"]
