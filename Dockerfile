@@ -22,4 +22,8 @@ COPY --chown=www-data:www-data config/config.inc.php.dist config/config.inc.php
 
 # This is configuring the stuff for the API
 RUN cd /var/www/html/vulnerabilities/api \
- && composer install \
+ && composer install
+
+# Run Apache unprivileged. Binding port 80 relies on net.ipv4.ip_unprivileged_port_start=0,
+# which Docker (20.10+) sets inside containers by default.
+USER www-data
