@@ -8,9 +8,9 @@ dvwaPageStartup( array( 'authenticated' ) );
 $page = dvwaPageNewGrab();
 $page[ 'title' ] = 'Help' . $page[ 'title_separator' ].$page[ 'title' ];
 
-if (array_key_exists ("id", $_GET) &&
+if (array_key_exists ("id", $_GET) && is_string ($_GET[ 'id' ]) && preg_match ('/\A[a-z_]+\z/', $_GET[ 'id' ]) &&
 	array_key_exists ("security", $_GET) &&
-	array_key_exists ("locale", $_GET)) {
+	array_key_exists ("locale", $_GET) && in_array ($_GET[ 'locale' ], array( 'en', 'zh' ), true)) {
 	$id       = $_GET[ 'id' ];
 	$security = $_GET[ 'security' ];
 	$locale = $_GET[ 'locale' ];
