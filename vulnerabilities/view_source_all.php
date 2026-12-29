@@ -8,7 +8,7 @@ dvwaPageStartup(array('authenticated'));
 $page = dvwaPageNewGrab();
 $page['title'] = 'Source' . $page['title_separator'] . $page['title'];
 
-if (array_key_exists("id", $_GET)) {
+if (array_key_exists("id", $_GET) && is_string($_GET['id']) && preg_match('/\A[a-z_]+\z/', $_GET['id'])) {
 	$id = $_GET['id'];
 
 	$lowsrc = @file_get_contents("./{$id}/source/low.php");
