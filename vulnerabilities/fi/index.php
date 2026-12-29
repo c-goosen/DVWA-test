@@ -32,9 +32,14 @@ switch( dvwaSecurityLevelGet() ) {
 require_once DVWA_WEB_PAGE_TO_ROOT . "vulnerabilities/fi/source/{$vulnerabilityFile}";
 
 // if( count( $_GET ) )
-if( isset( $file ) )
-	include( $file );
-else {
+if( isset( $file ) ) {
+	// Only this module's own pages may be included, whatever the security level
+	if( !in_array( $file, array( 'include.php', 'file1.php', 'file2.php', 'file3.php', 'file4.php' ), true ) ) {
+		echo "ERROR: File not found!";
+		exit;
+	}
+	include( __DIR__ . '/' . $file );
+} else {
 	header( 'Location:?page=include.php' );
 	exit;
 }
