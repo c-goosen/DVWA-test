@@ -102,7 +102,7 @@ $page[ 'body' ] .= "
 	If you get an error make sure you have the correct user credentials in: <em>" . realpath(  getcwd() . DIRECTORY_SEPARATOR . "config" . DIRECTORY_SEPARATOR . "config.inc.php" ) . "</em></p>
 
 	<p>If the database already exists, <em>it will be cleared and the data will be reset</em>.<br />
-	You can also use this to reset the administrator credentials (\"<em>admin</em> // <em>password</em>\") at any stage.</p>
+	Once you have logged in, you can also use this to reset the administrator credentials (\"<em>admin</em> // <em>password</em>\") at any stage.</p>
 	<hr />
 	<br />
 

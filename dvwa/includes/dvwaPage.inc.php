@@ -631,14 +631,16 @@ function dvwaGuestbook() {
 
 
 // Token functions --
-function checkToken( $user_token, $session_token, $returnURL ) {  # Validate the given (CSRF) token
+function checkToken( $user_token, $session_token, $returnURL, $always = false ) {  # Validate the given (CSRF) token
 	global $_DVWA;
 
-	if (array_key_exists("disable_authentication", $_DVWA) && $_DVWA['disable_authentication']) {
+	// Pages that run commands pass $always, they need the token even without authentication
+	if (!$always && array_key_exists("disable_authentication", $_DVWA) && $_DVWA['disable_authentication']) {
 		return true;
 	}
 
-	if( $user_token !== $session_token || !isset( $session_token ) ) {
+	// A session without a token must never validate, callers may pass "" for it
+	if( empty( $session_token ) || $user_token !== $session_token ) {
 		dvwaMessagePush( 'CSRF token is incorrect' );
 		dvwaRedirect( $returnURL );
 	}

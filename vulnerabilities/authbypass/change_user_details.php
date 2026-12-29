@@ -4,11 +4,18 @@ require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/dvwaPage.inc.php';
 
 dvwaDatabaseConnect();
 
+// On every level the caller has to be logged in.
+if (!dvwaIsLoggedIn()) {
+	print json_encode (array ("result" => "fail", "error" => "Access denied"));
+	exit;
+}
+
 /*
-On impossible only the admin is allowed to retrieve the data.
+Only the admin is allowed to update the data. This must not depend on the
+security level, as that is read from a cookie the client controls.
 */
 
-if (dvwaSecurityLevelGet() == "impossible" && dvwaCurrentUser() != "admin") {
+if (dvwaCurrentUser() != "admin") {
 	print json_encode (array ("result" => "fail", "error" => "Access denied"));
 	exit;
 }
@@ -44,8 +51,13 @@ try {
 	exit;
 }
 
-$query = "UPDATE users SET first_name = '" . $data->first_name . "', last_name = '" .  $data->surname . "' where user_id = " . $data->id . "";
-$result = mysqli_query($GLOBALS["___mysqli_ston"],  $query ) or die( '<pre>' . ((is_object($GLOBALS["___mysqli_ston"])) ? mysqli_error($GLOBALS["___mysqli_ston"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );
+$first_name = (string) $data->first_name;
+$surname = (string) $data->surname;
+$id = (int) $data->id;
+
+$stmt = mysqli_prepare($GLOBALS["___mysqli_ston"], "UPDATE users SET first_name = ?, last_name = ? WHERE user_id = ?") or die( '<pre>' . mysqli_error($GLOBALS["___mysqli_ston"]) . '</pre>' );
+mysqli_stmt_bind_param($stmt, "ssi", $first_name, $surname, $id);
+mysqli_stmt_execute($stmt) or die( '<pre>' . mysqli_stmt_error($stmt) . '</pre>' );
 
 print json_encode (array ("result" => "ok"));
 exit;
