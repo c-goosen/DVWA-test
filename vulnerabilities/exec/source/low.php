@@ -1,17 +1,17 @@
 <?php
 
 if( isset( $_POST[ 'Submit' ]  ) ) {
-	// Get input
-	$target = $_REQUEST[ 'ip' ];
+	// Get input, false unless it is a valid IP address
+	$target = filter_var( $_REQUEST[ 'ip' ], FILTER_VALIDATE_IP );
 
-	// Determine OS and execute the ping command.
-	if( stristr( php_uname( 's' ), 'Windows NT' ) ) {
+	if( $target === false ) { $cmd = 'ERROR: You have entered an invalid IP.'; }
+	elseif( stristr( php_uname( 's' ), 'Windows NT' ) ) {
 		// Windows
-		$cmd = shell_exec( 'ping  ' . $target );
+		$cmd = shell_exec( 'ping  ' . escapeshellarg( $target ) );
 	}
 	else {
 		// *nix
-		$cmd = shell_exec( 'ping  -c 4 ' . $target );
+		$cmd = shell_exec( 'ping  -c 4 ' . escapeshellarg( $target ) );
 	}
 
 	// Feedback for the end user
