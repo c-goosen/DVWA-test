@@ -10,6 +10,13 @@ $page[ 'title' ]   = 'Setup' . $page[ 'title_separator' ].$page[ 'title' ];
 $page[ 'page_id' ] = 'setup';
 
 if( isset( $_POST[ 'create_db' ] ) ) {
+	// Resetting the database undoes any password changes and restores the
+	// documented default accounts, so it must never be available to
+	// anonymous visitors, whoever holds the CSRF token.
+	if( !dvwaIsLoggedIn() ) {
+		dvwaMessagePush( 'You must be logged in to reset the database.' );
+		dvwaRedirect( DVWA_WEB_PAGE_TO_ROOT . 'login.php' );
+	}
 	// Anti-CSRF
 	if (array_key_exists ("session_token", $_SESSION)) {
 		$session_token = $_SESSION[ 'session_token' ];
