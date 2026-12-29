@@ -11,10 +11,11 @@ if (!dvwaIsLoggedIn()) {
 }
 
 /*
-On impossible only the admin is allowed to retrieve the data.
+Only the admin is allowed to update the data. This must not depend on the
+security level, as that is read from a cookie the client controls.
 */
 
-if (dvwaSecurityLevelGet() == "impossible" && dvwaCurrentUser() != "admin") {
+if (dvwaCurrentUser() != "admin") {
 	print json_encode (array ("result" => "fail", "error" => "Access denied"));
 	exit;
 }
