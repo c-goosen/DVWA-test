@@ -638,7 +638,8 @@ function checkToken( $user_token, $session_token, $returnURL ) {  # Validate the
 		return true;
 	}
 
-	if( $user_token !== $session_token || !isset( $session_token ) ) {
+	// A session without a token must never validate, callers may pass "" for it
+	if( empty( $session_token ) || $user_token !== $session_token ) {
 		dvwaMessagePush( 'CSRF token is incorrect' );
 		dvwaRedirect( $returnURL );
 	}
