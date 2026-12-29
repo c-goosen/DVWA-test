@@ -1,6 +1,9 @@
 <?php
 
 if( isset( $_POST[ 'Submit' ]  ) ) {
+	// Check Anti-CSRF token
+	checkToken( $_REQUEST[ 'user_token' ] ?? '', $_SESSION[ 'session_token' ] ?? '', 'index.php', true );
+
 	// Get input, false unless it is a valid IP address
 	$target = filter_var( $_REQUEST[ 'ip' ], FILTER_VALIDATE_IP );
 
@@ -17,5 +20,8 @@ if( isset( $_POST[ 'Submit' ]  ) ) {
 	// Feedback for the end user
 	$html .= "<pre>{$cmd}</pre>";
 }
+
+// Generate Anti-CSRF token
+generateSessionToken();
 
 ?>
