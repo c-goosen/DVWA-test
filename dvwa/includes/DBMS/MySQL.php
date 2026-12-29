@@ -18,6 +18,17 @@ if( !@($GLOBALS["___mysqli_ston"] = mysqli_connect( $_DVWA[ 'db_server' ],  $_DV
 	dvwaPageReload();
 }
 
+// Only the first setup can be done without a login. Once the 'users' table exists,
+// (or if we can't tell) a reset needs a logged in user.
+if( !dvwaIsLoggedIn() ) {
+	$users_exists = "SELECT table_name FROM information_schema.tables WHERE table_schema='{$_DVWA[ 'db_database' ]}' AND table_name='users' LIMIT 1;";
+	$result = @mysqli_query($GLOBALS["___mysqli_ston"],  $users_exists );
+	if( !$result || mysqli_num_rows( $result ) != 0 ) {
+		dvwaMessagePush( "The database has already been set up. Please login to reset it." );
+		dvwaRedirect( DVWA_WEB_PAGE_TO_ROOT . 'login.php' );
+	}
+}
+
 // Create database
 $drop_db = "DROP DATABASE IF EXISTS {$_DVWA[ 'db_database' ]};";
 if( !@mysqli_query($GLOBALS["___mysqli_ston"],  $drop_db ) ) {
