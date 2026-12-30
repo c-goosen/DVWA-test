@@ -2,6 +2,11 @@
 define( 'DVWA_WEB_PAGE_TO_ROOT', '../../' );
 require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/dvwaPage.inc.php';
 
+if (!dvwaIsLoggedIn()) {
+	print json_encode (array ("result" => "fail", "error" => "Access denied"));
+	exit;
+}
+
 dvwaDatabaseConnect();
 
 /*
@@ -44,8 +49,19 @@ try {
 	exit;
 }
 
-$query = "UPDATE users SET first_name = '" . $data->first_name . "', last_name = '" .  $data->surname . "' where user_id = " . $data->id . "";
-$result = mysqli_query($GLOBALS["___mysqli_ston"],  $query ) or die( '<pre>' . ((is_object($GLOBALS["___mysqli_ston"])) ? mysqli_error($GLOBALS["___mysqli_ston"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)) . '</pre>' );
+if (!isset($data->id) || !is_numeric($data->id)) {
+	print json_encode (array ("result" => "fail", "error" => "Invalid user ID"));
+	exit;
+}
+$id = intval($data->id);
+$first_name = isset($data->first_name) ? (string) $data->first_name : '';
+$surname = isset($data->surname) ? (string) $data->surname : '';
+
+$stmt = $db->prepare('UPDATE users SET first_name = (:first_name), last_name = (:last_name) WHERE user_id = :id;');
+$stmt->bindParam(':first_name', $first_name, PDO::PARAM_STR);
+$stmt->bindParam(':last_name', $surname, PDO::PARAM_STR);
+$stmt->bindParam(':id', $id, PDO::PARAM_INT);
+$stmt->execute();
 
 print json_encode (array ("result" => "ok"));
 exit;

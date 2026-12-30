@@ -9,9 +9,43 @@ class LoginController
 	private $command = null;
 	private $requestMethod = "GET";
 
+	# These credentials used to be hard-coded in the source, so they were
+	# public to everyone and shared by every deployment. They now come from
+	# the environment (set during setup), like the token key in Token.php.
+	# There are no defaults: a server that has not configured them issues no
+	# working tokens (fail closed), and credentials can be changed without
+	# editing code.
+	private const CLIENT_ID_ENV = "DVWA_API_CLIENT_ID";
+	private const CLIENT_SECRET_ENV = "DVWA_API_CLIENT_SECRET";
+	private const USER_ENV = "DVWA_API_USER";
+	private const USER_PASSWORD_ENV = "DVWA_API_USER_PASSWORD";
+
 	public function __construct($requestMethod, $version, $command) {
 		$this->requestMethod = $requestMethod;
 		$this->command = $command;
+	}
+
+	#
+	# Read a required credential from the environment. Fail closed: an empty
+	# or missing value means the check it feeds always fails.
+	#
+	private static function credential($env_name) {
+		$value = getenv($env_name);
+		if ($value === false || $value === "") {
+			return null;
+		}
+		return $value;
+	}
+
+	#
+	# Compare a submitted value against a configured credential in constant
+	# time. Either side missing means no match.
+	#
+	private static function check_credential($expected, $given) {
+		if ($expected === null || !is_string($given)) {
+			return false;
+		}
+		return hash_equals($expected, $given);
 	}
 
 	#
@@ -57,7 +91,11 @@ class LoginController
 			$username = $input['username'];
 			$password = $input['password'];
 
-			if ($username == "mrbennett" && $password == "becareful") {
+			$api_user = self::credential(self::USER_ENV);
+			$api_password = self::credential(self::USER_PASSWORD_ENV);
+
+			if (self::check_credential($api_user, $username) &&
+				self::check_credential($api_password, $password)) {
 				$response['status_code_header'] = 'HTTP/1.1 200 OK';
 				$response['body'] = json_encode (array ("token" => Login::create_token()));
 			} else {
@@ -77,13 +115,19 @@ class LoginController
 		$response['status_code_header'] = 'HTTP/1.1 401 Unauthorized';
 		$response['body'] = json_encode (array ("status" => "Authentication failed"));
 
+		$client_id = self::credential(self::CLIENT_ID_ENV);
+		$client_secret = self::credential(self::CLIENT_SECRET_ENV);
+		$api_user = self::credential(self::USER_ENV);
+		$api_password = self::credential(self::USER_PASSWORD_ENV);
+
 		if (array_key_exists ("PHP_AUTH_USER", $_SERVER) && 
 			array_key_exists ("PHP_AUTH_PW", $_SERVER)) {
-			$client_id = $_SERVER['PHP_AUTH_USER'];
-			$client_secret = $_SERVER['PHP_AUTH_PW'];
+			$given_client_id = $_SERVER['PHP_AUTH_USER'];
+			$given_client_secret = $_SERVER['PHP_AUTH_PW'];
 
 			# App auth check
-			if ($client_id == "1471.dvwa.digi.ninja" && $client_secret == "ABigLongSecret") {
+			if (self::check_credential($client_id, $given_client_id) &&
+				self::check_credential($client_secret, $given_client_secret)) {
 
 				if (array_key_exists ("grant_type", $_POST)) {
 					switch ($_POST['grant_type']) {
@@ -93,7 +137,8 @@ class LoginController
 								$username = $_POST['username'];
 								$password = $_POST['password'];
 
-								if ($username == "mrbennett" && $password == "becareful") {
+								if (self::check_credential($api_user, $username) &&
+									self::check_credential($api_password, $password)) {
 									$response['status_code_header'] = 'HTTP/1.1 200 OK';
 									$response['body'] = Login::create_token();
 								} else {

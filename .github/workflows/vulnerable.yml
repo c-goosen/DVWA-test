@@ -10,6 +10,10 @@ on:
     branches:
       - master
 
+# Least privilege by default (added by levi): widen per job where a job needs more.
+permissions:
+  contents: read
+
 jobs:
   run_commands:
     name: Run Linux Commands
@@ -27,8 +31,9 @@ jobs:
     name: Get Some Secrets
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6.0.2
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
+          persist-credentials: false
           fetch-depth: 0
           
       - name: Get Secret

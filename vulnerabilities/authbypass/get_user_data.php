@@ -2,12 +2,15 @@
 define( 'DVWA_WEB_PAGE_TO_ROOT', '../../' );
 require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/dvwaPage.inc.php';
 
+if (!dvwaIsLoggedIn()) {
+	print json_encode (array ("result" => "fail", "error" => "Access denied"));
+	exit;
+}
+
 dvwaDatabaseConnect();
 
-/*
-On high and impossible, only the admin is allowed to retrieve the data.
-*/
-if ((dvwaSecurityLevelGet() == "high" || dvwaSecurityLevelGet() == "impossible") && dvwaCurrentUser() != "admin") {
+// Only admin users can retrieve the data, regardless of security level
+if (dvwaCurrentUser() != "admin") {
 	print json_encode (array ("result" => "fail", "error" => "Access denied"));
 	exit;
 }
