@@ -221,9 +221,11 @@ class UserController
 		if (array_key_exists ("name", $input)) {
 			$this->data[$id]->name = $input['name'];
 		}
-		if (array_key_exists ("level", $input)) {
-			$this->data[$id]->level = intval ($input['level']);
-		}
+	# The 'level' property belongs to UserAdd, not to the documented
+	# UserUpdate schema. Applying it here would be a mass assignment
+	# weakness (CWE-915): anyone could set the privilege level of any user
+	# from the request body. Only the documented fields are applied; the
+	# level is left as it is.
 		$response['status_code_header'] = 'HTTP/1.1 200 OK';
 		$response['body'] = json_encode ($this->data[$id]->toArray($this->version));
 		return $response;
