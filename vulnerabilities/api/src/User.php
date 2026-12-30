@@ -23,7 +23,10 @@ final class User
     #[OAT\Property(type: 'integer', example: 1)]
     public int $level;
 
-	public string $password;
+	# The password hash is held privately and is deliberately never
+	# serialised by toArray(): password material must not be returned by any
+	# version of the API, and there is no legitimate consumer of it here.
+	private string $password;
 
 	function __construct ($id, $name, $level, $password) {
 		if (is_null ($id)) {
@@ -36,16 +39,13 @@ final class User
 	}
 
 	public function toArray($version) {
-		switch ($version) {
-			default:
-			case 2:
-				$a = array (
-					"id" => $this->id,
-					"name" => $this->name,
-					"level" => $this->level,
-				);
-				break;
-		}
+		# The version from the request path must not change which fields are
+		# exposed: every version returns the same, non-sensitive fields only.
+		$a = array (
+			"id" => $this->id,
+			"name" => $this->name,
+			"level" => $this->level,
+		);
 
 		return $a;
 	}
