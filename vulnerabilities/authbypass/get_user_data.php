@@ -2,6 +2,11 @@
 define( 'DVWA_WEB_PAGE_TO_ROOT', '../../' );
 require_once DVWA_WEB_PAGE_TO_ROOT . 'dvwa/includes/dvwaPage.inc.php';
 
+if (!dvwaIsLoggedIn()) {
+	print json_encode (array ("result" => "fail", "error" => "Access denied"));
+	exit;
+}
+
 dvwaDatabaseConnect();
 
 /*
