@@ -58,6 +58,14 @@ class Token {
 		$value = $bits[2];
 		$iv = $bits[1];
 		$tag = $bits[0];
+		# OpenSSL only checks the number of tag bytes it is given, and AES-GCM is
+		# malleable: with a truncated tag an attacker holding an old token can
+		# flip ciphertext bits and brute-force the remaining tag values. PHP does
+		# not validate tag length for the caller, so require the full 16-byte GCM
+		# authentication tag here before verifying.
+		if (strlen($tag) !== 16) {
+			return false;
+		}
 		$cleartext = openssl_decrypt($value, self::ENCRYPTION_CIPHER, $key, $options=0, $iv, $tag);
 		return $cleartext;
 	}
